@@ -74,6 +74,29 @@ main{flex:1;min-height:0;overflow:auto;padding:26px 18px 22px;scroll-behavior:sm
 }
 :root[data-theme="light"]{--bg:#f7f8f7;--surface:#fff;--text:#202522;--muted:#78817a;--line:#e3e8e4;--user:#e8f2eb;--soft:#e5f1e9}
 :root[data-theme="dark"]{--bg:#171b18;--surface:#202622;--text:#edf2ee;--muted:#a4afa7;--line:#343e37;--user:#293b30;--soft:#293d30}
+
+.message.user{flex-direction:column}
+.composer{display:block}
+.attachment-strip{display:none;align-items:center;gap:8px;flex-wrap:wrap;padding:2px 2px 9px}
+.attachment-strip.has-items{display:flex}
+.attachment-item{position:relative;width:58px;height:58px;flex:none}
+.attachment-item img{width:58px;height:58px;display:block;object-fit:contain;border-radius:9px;border:1px solid var(--line);background:var(--bg);image-rendering:pixelated}
+.attachment-remove{position:absolute;right:-6px;top:-6px;width:21px;height:21px;border:0;border-radius:50%;background:#303630;color:#fff;font-size:15px;line-height:20px;padding:0}
+.composer-row{display:flex;align-items:flex-end;gap:7px}
+.attach-button{width:42px;height:42px;flex:none;border:0;border-radius:13px;background:transparent;color:var(--text);font-size:27px;font-weight:300;line-height:1}
+.attach-button:active{background:var(--bg)}
+#imageFileInput{display:none}
+.message-images{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px;max-width:100%}
+.message-images img{display:block;width:auto;height:auto;max-width:144px;max-height:144px;object-fit:contain;border-radius:10px;border:1px solid var(--line);background:var(--surface);image-rendering:pixelated}
+.question-box:empty{display:none}
+.task-images{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+.task-images img{display:block;width:auto;height:auto;max-width:120px;max-height:120px;object-fit:contain;border-radius:9px;border:1px solid var(--line);image-rendering:pixelated}
+.sidebar-backdrop{display:none;position:fixed;z-index:20;top:60px;left:0;right:0;bottom:0;background:rgba(0,0,0,.38)}
+.sidebar-backdrop.visible{display:block}
+.sidebar{position:absolute;top:0;left:0;bottom:0;width:min(320px,86vw);padding:20px 18px;background:var(--surface);border-right:1px solid var(--line);box-shadow:8px 0 28px rgba(0,0,0,.12)}
+.sidebar-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;font-size:17px;font-weight:700}
+.sidebar-warning{padding:13px 12px;border-radius:12px;background:var(--soft);font-size:14px;line-height:1.7}
+
 </style>
 </head>
 <body>
@@ -97,6 +120,10 @@ main{flex:1;min-height:0;overflow:auto;padding:26px 18px 22px;scroll-behavior:sm
 </main>
 <div class="composer-area">
 <div class="composer">
+<div class="attachment-strip" id="attachmentStrip"></div>
+<div class="composer-row">
+<button class="attach-button" id="attachButton" aria-label="上傳圖片" title="上傳圖片">＋</button>
+<input type="file" id="imageFileInput" accept="image/*" multiple>
 <textarea id="prompt" rows="1" placeholder="傳送訊息……" aria-label="訊息內容"></textarea>
 <button class="send" id="sendButton" disabled aria-label="傳送">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
@@ -104,9 +131,13 @@ main{flex:1;min-height:0;overflow:auto;padding:26px 18px 22px;scroll-behavior:sm
 </div>
 </div>
 </div>
+</div>
 
-<div class="overlay" id="historyDialog">
-<div class="dialog"><h2>舊紀錄</h2><p>Natural Pre-trained Transformers 不支援真正的多工處理</p><div class="dialog-actions"><button class="btn primary close-dialog">確定</button></div></div>
+<div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true">
+<aside class="sidebar" id="sidebar" aria-label="選單">
+<div class="sidebar-head"><span>選單</span><button class="icon-button" id="closeSidebar" aria-label="關閉選單">×</button></div>
+<div class="sidebar-warning">Natural Pre-trained Transformers 不支援真正的多工處理</div>
+</aside>
 </div>
 
 <div class="overlay" id="firstTaskDialog">
@@ -190,18 +221,17 @@ main{flex:1;min-height:0;overflow:auto;padding:26px 18px 22px;scroll-behavior:sm
 (function(){
 "use strict";
 var STORAGE_KEY="chatnpt.natural-intelligent.v1";
+var MAX_IMAGES=4;
+var PIXEL_EDGE=64;
+var ICON_DATA=document.querySelector(".brand img").src;
 var state={messages:[],accent:"#39865a",theme:"auto",verified:false};
-var pendingQuestion="",pendingAnswer="",dataMode="";
-
+var pendingQuestion="",pendingAnswer="",pendingImages=[],pendingAttachments=[],processingFiles=0;
 function byId(id){return document.getElementById(id);}
 function show(id){byId(id).className="overlay visible";}
 function hide(id){byId(id).className="overlay";}
-function hideAll(){var a=document.querySelectorAll(".overlay");for(var i=0;i<a.length;i++){a[i].className="overlay";}}
-function notice(title,message){byId("noticeTitle").textContent=title;byId("noticeText").textContent=message;show("noticeDialog");}
-function save(){
- try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}
- catch(e){notice("無法儲存","瀏覽器本機儲存空間目前無法使用。");}
-}
+function hideAll(){var a=document.querySelectorAll(".overlay");for(var i=0;i<a.length;i++)a[i].className="overlay";}
+function notice(title,message){byId("noticeTitle").textContent=title;byId("noticeText").textContent=message||"";show("noticeDialog");}
+function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch(e){notice("無法儲存","本機儲存空間不足，請先匯出資料或清除部分舊紀錄。");}}
 function load(){
  try{
   var s=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");
@@ -216,19 +246,24 @@ function load(){
 function applySettings(){
  document.documentElement.style.setProperty("--accent",state.accent);
  document.documentElement.setAttribute("data-theme",state.theme==="auto"?"":state.theme);
- var meta=document.querySelector('meta[name="theme-color"]');
- if(meta)meta.setAttribute("content",state.accent);
- byId("accentSelect").value=state.accent;
- byId("themeSelect").value=state.theme;
+ var meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute("content",state.accent);
+ byId("accentSelect").value=state.accent;byId("themeSelect").value=state.theme;
+}
+function appendImages(parent,images,className){
+ if(!images||!images.length)return;
+ var gallery=document.createElement("div");gallery.className=className;
+ for(var i=0;i<images.length;i++){
+  var src=typeof images[i]==="string"?images[i]:images[i].data;
+  if(typeof src!=="string"||src.indexOf("data:image/")!==0)continue;
+  var img=document.createElement("img");img.src=src;img.alt="圖片附件";gallery.appendChild(img);
+ }
+ if(gallery.childNodes.length)parent.appendChild(gallery);
 }
 function render(){
- var box=byId("messages");
- box.innerHTML="";
+ var box=byId("messages");box.innerHTML="";
  if(!state.messages.length){
-  var welcome=document.createElement("div");
-  welcome.className="welcome";
-  var img=document.createElement("img");
-  img.src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAACfElEQVR42u3dIU4DQRSA4S7poWpBoBAEwQEwtVyAEMIFUCRrOACCIFCIYnuPBo3DwgnY8JLZ7My879OFtNv+eSteZlcrAAAAAAAAAACgB4NLUNbxeP4z5///2L76zgo6cgkQAAgABAACAAGAAEAAIAAQAAgA+rF2CabNvdtzc3Ya+4NxFXo/dodMABAACAAEAAIAAYAAEAAIAAQAAoA00u0Czb3b0/rnzbY7ZALgFggEAAIAAYAAQAAgABAACAAEAB1pfheott2e6Dk/92/vfoUmAAgABAACAAGAAEAAIAAQAAgABAAlNL8LFD3HJtu5QJgAIAAQAAgABAACAAEgABAACAAEAGkMLsG03edjaHeotnN+sj3zywQAAYAAQAAgABAACAAEAAIAASAASGztEizLro4JAAIAAYAAQAAgABAACAAEAAIAAUAh1e2hbK5fPMNrQfuHi1S7SSYAboFAACAAEAAIAAQAAgABgABAANCR2fc+atvtud2ehF5/N+78Sia0vjtkAuAWCAQAAgABgABAACAAEAAIAAQAHQk/I6z1c3sOX99VvZ/Wd5Oiv4fadodMANwCgQBAACAAEAAIAAQAAgABgACgI+G9jNp2ga4uN6HXPz3vU33Bre8azb07ZALgFggEAAIAAYAAQAAgABAACAAEAB1pfhdobp4ptiy7QCAAEAAIAAQAAgABgABAACAAEAD8W/gZYdHdDM8UK8s5PyYACAAEAAIAAYAAQAAgABAACAAEAH8YantD2c4dal1tuz0mAAgABAACAAGAAEAAIAAQAAgAAUBiQ+sfwO5QWa3v9pgAIAAQAAgABAACAAGAAEAAIAAEAIn9AvXKX88ArhHBAAAAAElFTkSuQmCC";img.alt="";
+  var welcome=document.createElement("div");welcome.className="welcome";
+  var img=document.createElement("img");img.src=ICON_DATA;img.alt="";
   var title=document.createElement("h1");title.textContent="有甚麼可以協助你？";
   welcome.appendChild(img);welcome.appendChild(title);box.appendChild(welcome);
  }else{
@@ -236,68 +271,148 @@ function render(){
    var m=state.messages[i],el=document.createElement("div");
    el.className="message "+(m.role==="user"?"user":"assistant");
    if(m.role!=="user"){
-    var avatar=document.createElement("img");avatar.className="avatar";avatar.src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAACfElEQVR42u3dIU4DQRSA4S7poWpBoBAEwQEwtVyAEMIFUCRrOACCIFCIYnuPBo3DwgnY8JLZ7My879OFtNv+eSteZlcrAAAAAAAAAACgB4NLUNbxeP4z5///2L76zgo6cgkQAAgABAACAAGAAEAAIAAQAAgA+rF2CabNvdtzc3Ya+4NxFXo/dodMABAACAAEAAIAAYAAEAAIAAQAAoA00u0Czb3b0/rnzbY7ZALgFggEAAIAAYAAQAAgABAACAAEAB1pfheott2e6Dk/92/vfoUmAAgABAACAAGAAEAAIAAQAAgABAAlNL8LFD3HJtu5QJgAIAAQAAgABAACAAEgABAACAAEAGkMLsG03edjaHeotnN+sj3zywQAAYAAQAAgABAACAAEAAIAASAASGztEizLro4JAAIAAYAAQAAgABAACAAEAAIAAUAh1e2hbK5fPMNrQfuHi1S7SSYAboFAACAAEAAIAAQAAgABgABAANCR2fc+atvtud2ehF5/N+78Sia0vjtkAuAWCAQAAgABgABAACAAEAAIAAQAHQk/I6z1c3sOX99VvZ/Wd5Oiv4fadodMANwCgQBAACAAEAAIAAQAAgABgACgI+G9jNp2ga4uN6HXPz3vU33Bre8azb07ZALgFggEAAIAAYAAQAAgABAACAAEAB1pfhdobp4ptiy7QCAAEAAIAAQAAgABgABAACAAEAD8W/gZYdHdDM8UK8s5PyYACAAEAAIAAYAAQAAgABAACAAEAH8YantD2c4dal1tuz0mAAgABAACAAGAAEAAIAAQAAgAAUBiQ+sfwO5QWa3v9pgAIAAQAAgABAACAAGAAEAAIAAEAIn9AvXKX88ArhHBAAAAAElFTkSuQmCC";avatar.alt="";
-    el.appendChild(avatar);
+    var avatar=document.createElement("img");avatar.className="avatar";avatar.src=ICON_DATA;avatar.alt="";el.appendChild(avatar);
    }
-   var txt=document.createElement("div");txt.className="message-text";txt.textContent=m.text;
-   el.appendChild(txt);box.appendChild(el);
+   var txt=document.createElement("div");txt.className="message-text";txt.textContent=m.text||"";
+   el.appendChild(txt);appendImages(el,m.images,"message-images");box.appendChild(el);
   }
  }
  byId("mainArea").scrollTop=byId("mainArea").scrollHeight;
 }
+function updateSendButton(){
+ byId("sendButton").disabled=processingFiles>0||(!byId("prompt").value.replace(/^\s+|\s+$/g,"")&&!pendingAttachments.length);
+}
+function renderAttachmentStrip(){
+ var strip=byId("attachmentStrip");strip.innerHTML="";
+ if(!pendingAttachments.length){strip.className="attachment-strip";return;}
+ strip.className="attachment-strip has-items";
+ for(var i=0;i<pendingAttachments.length;i++){
+  (function(index){
+   var item=document.createElement("div");item.className="attachment-item";
+   var img=document.createElement("img");img.src=pendingAttachments[index].data;img.alt="圖片附件";
+   var remove=document.createElement("button");remove.className="attachment-remove";remove.type="button";remove.textContent="×";remove.setAttribute("aria-label","移除圖片");
+   remove.onclick=function(){pendingAttachments.splice(index,1);renderAttachmentStrip();updateSendButton();};
+   item.appendChild(img);item.appendChild(remove);strip.appendChild(item);
+  })(i);
+ }
+}
+function rejectImage(reason){notice("圖片已拒絕",reason);}
+function processImageFile(file){
+ if(!file||!file.type||file.type.toLowerCase().indexOf("image/")!==0){rejectImage("只接受圖片檔案。");return;}
+ if(pendingAttachments.length+processingFiles>=MAX_IMAGES){rejectImage("每則訊息最多附加 4 張圖片。");return;}
+ if(typeof FileReader==="undefined"){rejectImage("此瀏覽器不支援圖片讀取，無法處理此檔案。");return;}
+ processingFiles++;updateSendButton();
+ var reader=new FileReader();
+ reader.onerror=function(){processingFiles--;updateSendButton();rejectImage("無法讀取這張圖片。");};
+ reader.onload=function(){
+  var image=new Image();
+  image.onerror=function(){processingFiles--;updateSendButton();rejectImage("無法解碼此圖片，檔案可能不完整或格式不受支援。");};
+  image.onload=function(){
+   try{
+    var width=image.naturalWidth||image.width,height=image.naturalHeight||image.height;
+    var longest=Math.max(width,height);
+    if(!width||!height||longest<=PIXEL_EDGE){
+     processingFiles--;updateSendButton();
+     rejectImage("圖片原始尺寸必須大於 64 像素，才可進行固定降像素處理。");return;
+    }
+    var scale=PIXEL_EDGE/longest;
+    var targetWidth=Math.max(1,Math.round(width*scale));
+    var targetHeight=Math.max(1,Math.round(height*scale));
+    var canvas=document.createElement("canvas");canvas.width=targetWidth;canvas.height=targetHeight;
+    var context=canvas.getContext("2d");
+    if(!context)throw new Error("canvas");
+    context.imageSmoothingEnabled=false;
+    context.clearRect(0,0,targetWidth,targetHeight);
+    context.drawImage(image,0,0,targetWidth,targetHeight);
+    var data=canvas.toDataURL("image/png");
+    if(data==="data:,")throw new Error("encode");
+    pendingAttachments.push({name:file.name||"image.png",data:data,width:targetWidth,height:targetHeight});
+    renderAttachmentStrip();
+   }catch(e){rejectImage("圖片無法轉換成固定低像素格式，因此已拒絕。請改用其他圖片。");}
+   processingFiles--;updateSendButton();
+  };
+  image.src=reader.result;
+ };
+ try{reader.readAsDataURL(file);}catch(e){processingFiles--;updateSendButton();rejectImage("無法讀取這張圖片。");}
+}
+function handleImageFiles(files){
+ if(!files||!files.length)return;
+ for(var i=0;i<files.length;i++)processImageFile(files[i]);
+ byId("imageFileInput").value="";
+}
+function clearPendingAttachments(){pendingAttachments=[];renderAttachmentStrip();updateSendButton();}
+function openSidebar(){byId("sidebarBackdrop").className="sidebar-backdrop visible";byId("sidebarBackdrop").setAttribute("aria-hidden","false");}
+function closeSidebar(){byId("sidebarBackdrop").className="sidebar-backdrop";byId("sidebarBackdrop").setAttribute("aria-hidden","true");}
+function fillTaskQuestion(){
+ var box=byId("taskQuestion");box.innerHTML="";
+ if(pendingQuestion){var text=document.createElement("div");text.textContent=pendingQuestion;box.appendChild(text);}
+ appendImages(box,pendingImages,"task-images");
+}
+function beginTask(){fillTaskQuestion();byId("taskAnswer").value="";byId("taskError").textContent="";show("taskDialog");}
 function removePendingQuestion(){
  if(state.messages.length&&state.messages[state.messages.length-1].role==="user"&&state.messages[state.messages.length-1].text===pendingQuestion)state.messages.pop();
- pendingQuestion="";render();save();
-}
-function beginTask(){
- byId("taskQuestion").textContent=pendingQuestion;
- byId("taskAnswer").value="";
- byId("taskError").textContent="";
- show("taskDialog");
+ pendingQuestion="";pendingImages=[];render();save();
 }
 function send(){
  var q=byId("prompt").value.replace(/^\s+|\s+$/g,"");
- if(!q)return;
- pendingQuestion=q;
- state.messages.push({role:"user",text:q,time:Date.now()});
- byId("prompt").value="";byId("prompt").style.height="auto";byId("sendButton").disabled=true;
+ if(!q&&!pendingAttachments.length)return;
+ if(processingFiles)return;
+ pendingQuestion=q;pendingImages=pendingAttachments.slice(0);
+ state.messages.push({role:"user",text:q,images:pendingImages.slice(0),time:Date.now()});
+ byId("prompt").value="";byId("prompt").style.height="auto";clearPendingAttachments();
  render();
  if(!state.verified)show("firstTaskDialog");else beginTask();
 }
 function completeTask(){
- var a=byId("taskAnswer").value.replace(/^\s+|\s+$/g,"");
- if(!a){byId("taskError").textContent="請先輸入你的答案。";return;}
- pendingAnswer=a;
- hide("taskDialog");
- show("rewardDialog");
+ var answer=byId("taskAnswer").value.replace(/^\s+|\s+$/g,"");
+ if(!answer){byId("taskError").textContent="請先輸入你的答案。";return;}
+ pendingAnswer=answer;hide("taskDialog");show("rewardDialog");
+}
+function splitCharacters(text){
+ var result=[];
+ for(var i=0;i<text.length;i++){
+  var code=text.charCodeAt(i),part=text.charAt(i);
+  if(code>=55296&&code<=56319&&i+1<text.length){
+   var next=text.charCodeAt(i+1);if(next>=56320&&next<=57343)part+=text.charAt(++i);
+  }
+  result.push(part);
+ }
+ return result;
+}
+function typeText(element,text){
+ var chars=splitCharacters(text),index=0;element.textContent="";
+ function step(){
+  if(index>=chars.length)return;
+  element.textContent+=chars[index++];
+  byId("mainArea").scrollTop=byId("mainArea").scrollHeight;
+  if(index<chars.length)setTimeout(step,100);
+ }
+ if(chars.length)setTimeout(step,100);
 }
 function revealAnswer(){
- state.messages.push({role:"assistant",text:pendingAnswer,time:Date.now()});
- save();render();
- pendingQuestion="";pendingAnswer="";
- hideAll();
+ var answer=pendingAnswer;
+ state.messages.push({role:"assistant",text:answer,images:[],time:Date.now()});
+ save();render();hideAll();
+ var items=byId("messages").querySelectorAll(".message.assistant .message-text");
+ if(items.length)typeText(items[items.length-1],answer);
+ pendingQuestion="";pendingAnswer="";pendingImages=[];
 }
 function copyFallback(text){
- var area=byId("dataText");
- area.value=text;area.focus();area.select();
+ var area=byId("dataText");area.value=text;area.focus();area.select();
  try{var ok=document.execCommand("copy");if(ok)notice("已複製","");else notice("複製資料","請長按文字並選擇複製。");}
  catch(e){notice("複製資料","請長按文字並選擇複製。");}
 }
 function copyText(text){
- if(navigator.clipboard&&navigator.clipboard.writeText){
-  navigator.clipboard.writeText(text).then(function(){notice("已複製","");},function(){copyFallback(text);});
- }else copyFallback(text);
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(function(){notice("已複製","");},function(){copyFallback(text);});
+ else copyFallback(text);
 }
 function openExport(){
- dataMode="export";byId("dataTitle").textContent="匯出資料";
- byId("dataText").value=JSON.stringify(state,null,2);
- byId("applyImport").style.display="none";byId("pasteData").style.display="none";
- show("dataDialog");
+ byId("dataTitle").textContent="匯出資料";byId("dataText").value=JSON.stringify(state,null,2);
+ byId("applyImport").style.display="none";byId("pasteData").style.display="none";show("dataDialog");
 }
 function openImport(){
- dataMode="import";byId("dataTitle").textContent="匯入資料";byId("dataText").value="";
- byId("applyImport").style.display="";byId("pasteData").style.display="";
- show("dataDialog");
+ byId("dataTitle").textContent="匯入資料";byId("dataText").value="";
+ byId("applyImport").style.display="";byId("pasteData").style.display="";show("dataDialog");
 }
 function importData(){
  try{
@@ -306,75 +421,70 @@ function importData(){
   var clean=[];
   for(var i=0;i<s.messages.length;i++){
    var m=s.messages[i];
-   if(m&&(m.role==="user"||m.role==="assistant")&&typeof m.text==="string")clean.push({role:m.role,text:m.text,time:Number(m.time)||Date.now()});
+   if(m&&(m.role==="user"||m.role==="assistant")&&typeof m.text==="string"){
+    var images=[];
+    if(Object.prototype.toString.call(m.images)==="[object Array]"){
+     for(var j=0;j<m.images.length&&j<MAX_IMAGES;j++){
+      var im=m.images[j],data=typeof im==="string"?im:im&&im.data;
+      if(typeof data==="string"&&/^data:image\/png;base64,/i.test(data)&&data.length<200000)
+       images.push({name:im.name||"image.png",data:data,width:Number(im.width)||PIXEL_EDGE,height:Number(im.height)||PIXEL_EDGE});
+     }
+    }
+    clean.push({role:m.role,text:m.text,images:images,time:Number(m.time)||Date.now()});
+   }
   }
   state.messages=clean;
   if(typeof s.accent==="string"&&/^#[0-9a-f]{6}$/i.test(s.accent))state.accent=s.accent;
   if(s.theme==="auto"||s.theme==="light"||s.theme==="dark")state.theme=s.theme;
-  state.verified=!!s.verified;
-  save();applySettings();render();hideAll();notice("匯入完成","");
+  state.verified=!!s.verified;save();applySettings();render();hideAll();notice("匯入完成","");
  }catch(e){notice("匯入失敗","資料格式不正確，請檢查 JSON 內容。");}
 }
-
-byId("historyButton").onclick=function(){show("historyDialog");};
+byId("historyButton").onclick=openSidebar;
+byId("closeSidebar").onclick=closeSidebar;
+byId("sidebarBackdrop").onclick=function(e){if(e.target===this)closeSidebar();};
 byId("settingsButton").onclick=function(){applySettings();show("settingsDialog");};
 byId("shareButton").onclick=function(){
  var info={title:"ChatNPT",text:"ChatNPT — Natural Intelligent",url:location.href};
- if(navigator.share){navigator.share(info).then(function(){},function(){});}
+ if(navigator.share)navigator.share(info).then(function(){},function(){});
  else copyText("ChatNPT — Natural Intelligent\n"+location.href);
 };
+byId("attachButton").onclick=function(){byId("imageFileInput").click();};
+byId("imageFileInput").onchange=function(){handleImageFiles(this.files);};
 byId("sendButton").onclick=send;
-byId("prompt").oninput=function(){
- this.style.height="auto";this.style.height=Math.min(this.scrollHeight,150)+"px";
- byId("sendButton").disabled=!this.value.replace(/^\s+|\s+$/g,"");
-};
-byId("prompt").onkeydown=function(e){
- e=e||window.event;
- if((e.key==="Enter"||e.keyCode===13)&&!e.shiftKey){if(e.preventDefault)e.preventDefault();send();return false;}
-};
+byId("prompt").oninput=function(){this.style.height="auto";this.style.height=Math.min(this.scrollHeight,150)+"px";updateSendButton();};
+byId("prompt").onkeydown=function(e){e=e||window.event;if((e.key==="Enter"||e.keyCode===13)&&!e.shiftKey){if(e.preventDefault)e.preventDefault();send();return false;}};
 byId("acceptTask").onclick=function(){state.verified=true;save();hide("firstTaskDialog");beginTask();};
 byId("declineTask").onclick=function(){hide("firstTaskDialog");removePendingQuestion();};
 byId("submitTask").onclick=completeTask;
 byId("viewAnswer").onclick=revealAnswer;
 byId("accentSelect").onchange=function(){state.accent=this.value;applySettings();save();};
 byId("themeSelect").onchange=function(){state.theme=this.value;applySettings();save();};
-byId("exportButton").onclick=openExport;
-byId("importButton").onclick=openImport;
+byId("exportButton").onclick=openExport;byId("importButton").onclick=openImport;
 byId("copyData").onclick=function(){copyText(byId("dataText").value);};
 byId("pasteData").onclick=function(){
- if(navigator.clipboard&&navigator.clipboard.readText){
-  navigator.clipboard.readText().then(function(t){byId("dataText").value=t;},function(){notice("貼上資料","請長按文字欄並選擇「貼上」。");});
- }else notice("貼上資料","請長按文字欄並選擇「貼上」。");
+ if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(function(t){byId("dataText").value=t;},function(){notice("貼上資料","請長按文字欄並選擇「貼上」。");});
+ else notice("貼上資料","請長按文字欄並選擇「貼上」。");
 };
 byId("applyImport").onclick=importData;
 byId("clearButton").onclick=function(){show("clearDialog");};
 byId("confirmClear").onclick=function(){
  state={messages:[],accent:"#39865a",theme:"auto",verified:false};
  try{localStorage.removeItem(STORAGE_KEY);}catch(e){}
- applySettings();render();hideAll();
+ clearPendingAttachments();applySettings();render();hideAll();
 };
 var installEvent=null;
-window.addEventListener("beforeinstallprompt",function(e){
- if(e&&e.preventDefault)e.preventDefault();installEvent=e;
-});
+window.addEventListener("beforeinstallprompt",function(e){if(e&&e.preventDefault)e.preventDefault();installEvent=e;});
 byId("installButton").onclick=function(){
- if(installEvent){
-  installEvent.prompt();
-  installEvent.userChoice.then(function(){installEvent=null;},function(){installEvent=null;});
- }else{
-  notice("安裝 ChatNPT","iPhone 或 iPad：使用 Safari 開啟此網頁，按「分享」，再選擇「加入主畫面」。其他裝置可使用瀏覽器選單中的「安裝」或「加入主畫面」。");
- }
+ if(installEvent){installEvent.prompt();installEvent.userChoice.then(function(){installEvent=null;},function(){installEvent=null;});}
+ else notice("安裝 ChatNPT","iPhone 或 iPad：使用 Safari 開啟此網頁，按「分享」，再選擇「加入主畫面」。其他裝置可使用瀏覽器選單中的「安裝」或「加入主畫面」。");
 };
 var closeButtons=document.querySelectorAll(".close-dialog");
 for(var c=0;c<closeButtons.length;c++)closeButtons[c].onclick=function(){hideAll();};
 var overlays=document.querySelectorAll(".overlay");
-for(var o=0;o<overlays.length;o++){
- overlays[o].onclick=function(e){
-  if(e.target!==this)return;
-  if(this.id==="settingsDialog"||this.id==="historyDialog"||this.id==="dataDialog"||this.id==="noticeDialog")hideAll();
- };
-}
-load();applySettings();render();
+for(var o=0;o<overlays.length;o++)overlays[o].onclick=function(e){
+ if(e.target===this&&(this.id==="settingsDialog"||this.id==="dataDialog"||this.id==="noticeDialog"))hideAll();
+};
+load();applySettings();render();updateSendButton();
 })();
 </script>
 <script>
