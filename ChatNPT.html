@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#39865a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ChatNPT">
+<meta name="description" content="ChatNPT">
+<meta property="og:title" content="ChatNPT">
+<meta property="og:description" content="Natural Intelligent">
+<meta property="og:image" content="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAACfElEQVR42u3dIU4DQRSA4S7poWpBoBAEwQEwtVyAEMIFUCRrOACCIFCIYnuPBo3DwgnY8JLZ7My879OFtNv+eSteZlcrAAAAAAAAAACgB4NLUNbxeP4z5///2L76zgo6cgkQAAgABAACAAGAAEAAIAAQAAgA+rF2CabNvdtzc3Ya+4NxFXo/dodMABAACAAEAAIAAYAAEAAIAAQAAoA00u0Czb3b0/rnzbY7ZALgFggEAAIAAYAAQAAgABAACAAEAB1pfheott2e6Dk/92/vfoUmAAgABAACAAGAAEAAIAAQAAgABAAlNL8LFD3HJtu5QJgAIAAQAAgABAACAAEgABAACAAEAGkMLsG03edjaHeotnN+sj3zywQAAYAAQAAgABAACAAEAAIAASAASGztEizLro4JAAIAAYAAQAAgABAACAAEAAIAAUAh1e2hbK5fPMNrQfuHi1S7SSYAboFAACAAEAAIAAQAAgABgABAANCR2fc+atvtud2ehF5/N+78Sia0vjtkAuAWCAQAAgABgABAACAAEAAIAAQAHQk/I6z1c3sOX99VvZ/Wd5Oiv4fadodMANwCgQBAACAAEAAIAAQAAgABgACgI+G9jNp2ga4uN6HXPz3vU33Bre8azb07ZALgFggEAAIAAYAAQAAgABAACAAEAB1pfhdobp4ptiy7QCAAEAAIAAQAAgABgABAACAAEAD8W/gZYdHdDM8UK8s5PyYACAAEAAIAAYAAQAAgABAACAAEAH8YantD2c4dal1tuz0mAAgABAACAAGAAEAAIAAQAAgAAUBiQ+sfwO5QWa3v9pgAIAAQAAgABAACAAGAAEAAIAAEAIn9AvXKX88ArhHBAAAAAElFTkSuQmCC">
+<title>ChatNPT</title>
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAACfElEQVR42u3dIU4DQRSA4S7poWpBoBAEwQEwtVyAEMIFUCRrOACCIFCIYnuPBo3DwgnY8JLZ7My879OFtNv+eSteZlcrAAAAAAAAAACgB4NLUNbxeP4z5///2L76zgo6cgkQAAgABAACAAGAAEAAIAAQAAgA+rF2CabNvdtzc3Ya+4NxFXo/dodMABAACAAEAAIAAYAAEAAIAAQAAoA00u0Czb3b0/rnzbY7ZALgFggEAAIAAYAAQAAgABAACAAEAB1pfheott2e6Dk/92/vfoUmAAgABAACAAGAAEAAIAAQAAgABAAlNL8LFD3HJtu5QJgAIAAQAAgABAACAAEgABAACAAEAGkMLsG03edjaHeotnN+sj3zywQAAYAAQAAgABAACAAEAAIAASAASGztEizLro4JAAIAAYAAQAAgABAACAAEAAIAAUAh1e2hbK5fPMNrQfuHi1S7SSYAboFAACAAEAAIAAQAAgABgABAANCR2fc+atvtud2ehF5/N+78Sia0vjtkAuAWCAQAAgABgABAACAAEAAIAAQAHQk/I6z1c3sOX99VvZ/Wd5Oiv4fadodMANwCgQBAACAAEAAIAAQAAgABgACgI+G9jNp2ga4uN6HXPz3vU33Bre8azb07ZALgFggEAAIAAYAAQAAgABAACAAEAB1pfhdobp4ptiy7QCAAEAAIAAQAAgABgABAACAAEAD8W/gZYdHdDM8UK8s5PyYACAAEAAIAAYAAQAAgABAACAAEAH8YantD2c4dal1tuz0mAAgABAACAAGAAEAAIAAQAAgAAUBiQ+sfwO5QWa3v9pgAIAAQAAgABAACAAGAAEAAIAAEAIn9AvXKX88ArhHBAAAAAElFTkSuQmCC">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAACfElEQVR42u3dIU4DQRSA4S7poWpBoBAEwQEwtVyAEMIFUCRrOACCIFCIYnuPBo3DwgnY8JLZ7My879OFtNv+eSteZlcrAAAAAAAAAACgB4NLUNbxeP4z5///2L76zgo6cgkQAAgABAACAAGAAEAAIAAQAAgA+rF2CabNvdtzc3Ya+4NxFXo/dodMABAACAAEAAIAAYAAEAAIAAQAAoA00u0Czb3b0/rnzbY7ZALgFggEAAIAAYAAQAAgABAACAAEAB1pfheott2e6Dk/92/vfoUmAAgABAACAAGAAEAAIAAQAAgABAAlNL8LFD3HJtu5QJgAIAAQAAgABAACAAEgABAACAAEAGkMLsG03edjaHeotnN+sj3zywQAAYAAQAAgABAACAAEAAIAASAASGztEizLro4JAAIAAYAAQAAgABAACAAEAAIAAUAh1e2hbK5fPMNrQfuHi1S7SSYAboFAACAAEAAIAAQAAgABgABAANCR2fc+atvtud2ehF5/N+78Sia0vjtkAuAWCAQAAgABgABAACAAEAAIAAQAHQk/I6z1c3sOX99VvZ/Wd5Oiv4fadodMANwCgQBAACAAEAAIAAQAAgABgACgI+G9jNp2ga4uN6HXPz3vU33Bre8azb07ZALgFggEAAIAAYAAQAAgABAACAAEAB1pfhdobp4ptiy7QCAAEAAIAAQAAgABgABAACAAEAD8W/gZYdHdDM8UK8s5PyYACAAEAAIAAYAAQAAgABAACAAEAH8YantD2c4dal1tuz0mAAgABAACAAGAAEAAIAAQAAgAAUBiQ+sfwO5QWa3v9pgAIAAQAAgABAACAAGAAEAAIAAEAIn9AvXKX88ArhHBAAAAAElFTkSuQmCC">
+<link rel="manifest" id="manifest">
+<style>
+:root{--accent:#39865a;--bg:#f7f8f7;--surface:#fff;--text:#202522;--muted:#78817a;--line:#e3e8e4;--user:#e8f2eb;--soft:#e5f1e9}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{min-height:100vh;min-height:100dvh}
+button,textarea,select{font:inherit}
+button{cursor:pointer}
+.app{height:100vh;height:100dvh;max-width:1040px;margin:0 auto;display:flex;flex-direction:column;background:var(--bg)}
+.topbar{height:60px;flex:0 0 60px;display:flex;align-items:center;padding:0 15px;background:var(--surface);border-bottom:1px solid var(--line)}
+.icon-button{width:40px;height:40px;display:flex;align-items:center;justify-content:center;border:0;border-radius:12px;background:transparent;color:var(--text)}
+.icon-button:active{background:var(--bg)}
+.icon-button svg{width:21px;height:21px}
+.brand{display:flex;align-items:center;gap:9px;margin-left:8px;font-size:18px;font-weight:700;letter-spacing:-.3px}
+.brand img{width:32px;height:32px;image-rendering:pixelated}
+.actions{display:flex;margin-left:auto;gap:4px}
+.share-logo{width:25px;height:25px;image-rendering:pixelated}
+main{flex:1;min-height:0;overflow:auto;padding:26px 18px 22px;scroll-behavior:smooth}
+#messages{width:100%;max-width:790px;margin:0 auto;display:flex;flex-direction:column}
+.welcome{margin:auto;text-align:center;padding:12vh 12px 0}
+.welcome img{width:68px;height:68px;image-rendering:pixelated}
+.welcome h1{font-size:25px;font-weight:650;margin:15px 0 0}
+.message{display:flex;max-width:88%;align-items:flex-start;margin:10px 0;font-size:15px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.message.user{align-self:flex-end;padding:11px 15px;background:var(--user);border-radius:18px 18px 4px 18px}
+.message.assistant{align-self:flex-start;padding:4px 0}
+.message .avatar{width:27px;height:27px;flex:none;margin-right:10px;image-rendering:pixelated}
+.message .message-text{min-width:0;padding-top:1px}
+.composer-area{flex:none;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--bg)}
+.composer{max-width:810px;margin:0 auto;display:flex;align-items:flex-end;padding:9px;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:19px}
+#prompt{flex:1;min-width:0;min-height:42px;max-height:150px;resize:none;outline:0;border:0;padding:10px 8px;background:transparent;color:var(--text);line-height:1.5}
+#prompt::placeholder{color:var(--muted)}
+.send{width:42px;height:42px;flex:none;border:0;border-radius:13px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center}
+.send:disabled{opacity:.42;cursor:default}
+.send svg{width:19px;height:19px}
+.overlay{position:fixed;inset:0;z-index:10;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.43)}
+.overlay.visible{display:flex}
+.dialog{width:100%;max-width:430px;max-height:88vh;overflow:auto;padding:21px;background:var(--surface);border:1px solid var(--line);border-radius:19px;box-shadow:0 14px 48px rgba(0,0,0,.16)}
+.dialog h2{font-size:18px;line-height:1.4;margin:0 0 12px;font-weight:700}
+.dialog p{font-size:14px;line-height:1.7;margin:0 0 15px}
+.dialog .subtle{color:var(--muted)}
+.task-count{display:inline-block;margin:0 0 10px;padding:4px 8px;border-radius:8px;background:var(--soft);color:var(--accent);font-size:12px}
+.question-box{padding:11px 12px;margin:11px 0;border-radius:12px;background:var(--bg);font-size:14px;line-height:1.6}
+.dialog textarea,.dialog select{display:block;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);outline:none}
+.dialog textarea{min-height:102px;resize:vertical;line-height:1.55}
+.dialog textarea:focus,.dialog select:focus{border-color:var(--accent)}
+.dialog-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-top:17px}
+.btn{min-height:39px;padding:9px 14px;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--text)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.danger{background:#b83e43;border-color:#b83e43;color:#fff}
+.btn.block{width:100%;font-size:14px}
+.field-label{display:block;margin:14px 0 7px;font-size:13px}
+.data-text{min-height:165px!important;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+.error{min-height:18px;margin-top:7px;color:#c34a4a;font-size:12px}
+.gift{width:40px;height:40px;margin:0 0 12px;border:2px solid var(--accent);border-radius:13px;display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:22px}
+@media(min-width:700px){.topbar{padding:0 24px}main{padding:32px 26px 24px}.composer-area{padding-left:24px;padding-right:24px}}
+@media(prefers-color-scheme:dark){
+:root{--bg:#171b18;--surface:#202622;--text:#edf2ee;--muted:#a4afa7;--line:#343e37;--user:#293b30;--soft:#293d30}
+}
+:root[data-theme="light"]{--bg:#f7f8f7;--surface:#fff;--text:#202522;--muted:#78817a;--line:#e3e8e4;--user:#e8f2eb;--soft:#e5f1e9}
+:root[data-theme="dark"]{--bg:#171b18;--surface:#202622;--text:#edf2ee;--muted:#a4afa7;--line:#343e37;--user:#293b30;--soft:#293d30}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+<button class="icon-button" id="historyButton" aria-label="查看舊紀錄" title="查看舊紀錄">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+</button>
+<div class="brand"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAACfElEQVR42u3dIU4DQRSA4S7poWpBoBAEwQEwtVyAEMIFUCRrOACCIFCIYnuPBo3DwgnY8JLZ7My879OFtNv+eSteZlcrAAAAAAAAAACgB4NLUNbxeP4z5///2L76zgo6cgkQAAgABAACAAGAAEAAIAAQAAgA+rF2CabNvdtzc3Ya+4NxFXo/dodMABAACAAEAAIAAYAAEAAIAAQAAoA00u0Czb3b0/rnzbY7ZALgFggEAAIAAYAAQAAgABAACAAEAB1pfheott2e6Dk/92/vfoUmAAgABAACAAGAAEAAIAAQAAgABAAlNL8LFD3HJtu5QJgAIAAQAAgABAACAAEgABAACAAEAGkMLsG03edjaHeotnN+sj3zywQAAYAAQAAgABAACAAEAAIAASAASGztEizLro4JAAIAAYAAQAAgABAACAAEAAIAAUAh1e2hbK5fPMNrQfuHi1S7SSYAboFAACAAEAAIAAQAAgABgABAANCR2fc+atvtud2ehF5/N+78Sia0vjtkAuAWCAQAAgABgABAACAAEAAIAAQAHQk/I6z1c3sOX99VvZ/Wd5Oiv4fadodMANwCgQBAACAAEAAIAAQAAgABgACgI+G9jNp2ga4uN6HXPz3vU33Bre8azb07ZALgFggEAAIAAYAAQAAgABAACAAEAB1pfhdobp4ptiy7QCAAEAAIAAQAAgABgABAACAAEAD8W/gZYdHdDM8UK8s5PyYACAAEAAIAAYAAQAAgABAACAAEAH8YantD2c4dal1tuz0mAAgABAACAAGAAEAAIAAQAAgAAUBiQ+sfwO5QWa3v9pgAIAAQAAgABAACAAGAAEAAIAAEAIn9AvXKX88ArhHBAAAAAElFTkSuQmCC" alt=""><span>ChatNPT</span></div>
+<div class="actions">
+<button class="icon-button" id="shareButton" aria-label="分享 ChatNPT" title="分享"><img class="share-logo" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAACfElEQVR42u3dIU4DQRSA4S7poWpBoBAEwQEwtVyAEMIFUCRrOACCIFCIYnuPBo3DwgnY8JLZ7My879OFtNv+eSteZlcrAAAAAAAAAACgB4NLUNbxeP4z5///2L76zgo6cgkQAAgABAACAAGAAEAAIAAQAAgA+rF2CabNvdtzc3Ya+4NxFXo/dodMABAACAAEAAIAAYAAEAAIAAQAAoA00u0Czb3b0/rnzbY7ZALgFggEAAIAAYAAQAAgABAACAAEAB1pfheott2e6Dk/92/vfoUmAAgABAACAAGAAEAAIAAQAAgABAAlNL8LFD3HJtu5QJgAIAAQAAgABAACAAEgABAACAAEAGkMLsG03edjaHeotnN+sj3zywQAAYAAQAAgABAACAAEAAIAASAASGztEizLro4JAAIAAYAAQAAgABAACAAEAAIAAUAh1e2hbK5fPMNrQfuHi1S7SSYAboFAACAAEAAIAAQAAgABgABAANCR2fc+atvtud2ehF5/N+78Sia0vjtkAuAWCAQAAgABgABAACAAEAAIAAQAHQk/I6z1c3sOX99VvZ/Wd5Oiv4fadodMANwCgQBAACAAEAAIAAQAAgABgACgI+G9jNp2ga4uN6HXPz3vU33Bre8azb07ZALgFggEAAIAAYAAQAAgABAACAAEAB1pfhdobp4ptiy7QCAAEAAIAAQAAgABgABAACAAEAD8W/gZYdHdDM8UK8s5PyYACAAEAAIAAYAAQAAgABAACAAEAH8YantD2c4dal1tuz0mAAgABAACAAGAAEAAIAAQAAgAAUBiQ+sfwO5QWa3v9pgAIAAQAAgABAACAAGAAEAAIAAEAIn9AvXKX88ArhHBAAAAAElFTkSuQmCC" alt=""></button>
+<button class="icon-button" id="settingsButton" aria-label="設定" title="設定">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .2 1.9l.1.1-1.7 2.9-.2-.1a1.7 1.7 0 0 0-1.8 0l-.2.1h-3.4l-.1-.2a1.7 1.7 0 0 0-1.6-1 1.7 1.7 0 0 0-1.5 1l-.1.2H5.7l-.1-.2a1.7 1.7 0 0 0-1.6-1l-.2.1-1.7-2.9.1-.1a1.7 1.7 0 0 0 .2-1.9 1.7 1.7 0 0 0-1.5-1H.7v-3.4h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.2-1.9l-.1-.1 1.7-2.9.2.1a1.7 1.7 0 0 0 1.8 0l.2-.1h3.4l.1.2a1.7 1.7 0 0 0 1.6 1 1.7 1.7 0 0 0 1.5-1l.1-.2h3.4l.1.2a1.7 1.7 0 0 0 1.6 1l.2-.1 1.7 2.9-.1.1a1.7 1.7 0 0 0-.2 1.9 1.7 1.7 0 0 0 1.5 1h.2v3.4h-.2a1.7 1.7 0 0 0-1.5 1Z" transform="translate(1 1) scale(.92)"/></svg>
+</button>
+</div>
+</header>
+<main id="mainArea">
+<div id="messages">
+<div class="welcome" id="welcome"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAACfElEQVR42u3dIU4DQRSA4S7poWpBoBAEwQEwtVyAEMIFUCRrOACCIFCIYnuPBo3DwgnY8JLZ7My879OFtNv+eSteZlcrAAAAAAAAAACgB4NLUNbxeP4z5///2L76zgo6cgkQAAgABAACAAGAAEAAIAAQAAgA+rF2CabNvdtzc3Ya+4NxFXo/dodMABAACAAEAAIAAYAAEAAIAAQAAoA00u0Czb3b0/rnzbY7ZALgFggEAAIAAYAAQAAgABAACAAEAB1pfheott2e6Dk/92/vfoUmAAgABAACAAGAAEAAIAAQAAgABAAlNL8LFD3HJtu5QJgAIAAQAAgABAACAAEgABAACAAEAGkMLsG03edjaHeotnN+sj3zywQAAYAAQAAgABAACAAEAAIAASAASGztEizLro4JAAIAAYAAQAAgABAACAAEAAIAAUAh1e2hbK5fPMNrQfuHi1S7SSYAboFAACAAEAAIAAQAAgABgABAANCR2fc+atvtud2ehF5/N+78Sia0vjtkAuAWCAQAAgABgABAACAAEAAIAAQAHQk/I6z1c3sOX99VvZ/Wd5Oiv4fadodMANwCgQBAACAAEAAIAAQAAgABgACgI+G9jNp2ga4uN6HXPz3vU33Bre8azb07ZALgFggEAAIAAYAAQAAgABAACAAEAB1pfhdobp4ptiy7QCAAEAAIAAQAAgABgABAACAAEAD8W/gZYdHdDM8UK8s5PyYACAAEAAIAAYAAQAAgABAACAAEAH8YantD2c4dal1tuz0mAAgABAACAAGAAEAAIAAQAAgAAUBiQ+sfwO5QWa3v9pgAIAAQAAgABAACAAGAAEAAIAAEAIn9AvXKX88ArhHBAAAAAElFTkSuQmCC" alt=""><h1>有甚麼可以協助你？</h1></div>
+</div>
+</main>
+<div class="composer-area">
+<div class="composer">
+<textarea id="prompt" rows="1" placeholder="傳送訊息……" aria-label="訊息內容"></textarea>
+<button class="send" id="sendButton" disabled aria-label="傳送">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+</button>
+</div>
+</div>
+</div>
+
+<div class="overlay" id="historyDialog">
+<div class="dialog"><h2>舊紀錄</h2><p>Natural Pre-trained Transformers 不支援真正的多工處理</p><div class="dialog-actions"><button class="btn primary close-dialog">確定</button></div></div>
+</div>
+
+<div class="overlay" id="firstTaskDialog">
+<div class="dialog">
+<h2>需要先完成一項任務</h2>
+<p>為保障服務穩定與資源合理分配，首次回答前需要完成一次簡單驗證。驗證通過後即可查看本次回答，不影響此後使用。</p>
+<div class="dialog-actions"><button class="btn" id="declineTask">否</button><button class="btn primary" id="acceptTask">是</button></div>
+</div>
+</div>
+
+<div class="overlay" id="taskDialog">
+<div class="dialog">
+<div class="task-count">任務 1/1</div>
+<h2>請回答下面的問題</h2>
+<p class="subtle">這個問題只有你會答，所以請你先答一遍，答完我們就免費告訴你答案。</p>
+<div class="question-box" id="taskQuestion"></div>
+<textarea id="taskAnswer" placeholder="在這裡輸入你的答案……（隨便寫也可以）"></textarea>
+<div class="error" id="taskError"></div>
+<div class="dialog-actions"><button class="btn primary block" id="submitTask">提交答案</button></div>
+</div>
+</div>
+
+<div class="overlay" id="rewardDialog">
+<div class="dialog">
+<div class="gift">＋1</div>
+<h2>恭喜你，任務完成！</h2>
+<p>你已獲得 1 次免費使用額度，本次回答已免費發放。</p>
+<div class="dialog-actions"><button class="btn primary block" id="viewAnswer">查看我的回答</button></div>
+</div>
+</div>
+
+<div class="overlay" id="settingsDialog">
+<div class="dialog">
+<h2>設定</h2>
+<label class="field-label" for="accentSelect">按鈕主題顏色</label>
+<select id="accentSelect">
+<option value="#39865a">綠葉</option><option value="#3979b9">藍色</option><option value="#8056b5">紫色</option><option value="#c16b35">橙色</option><option value="#bd4f68">紅色</option><option value="#525b68">灰色</option>
+</select>
+<label class="field-label" for="themeSelect">外觀</label>
+<select id="themeSelect"><option value="auto">跟隨系統</option><option value="light">淺色模式</option><option value="dark">深色模式</option></select>
+<div class="dialog-actions" style="justify-content:flex-start">
+<button class="btn" id="exportButton">匯出資料</button>
+<button class="btn" id="importButton">匯入資料</button>
+<button class="btn" id="installButton">安裝 ChatNPT</button>
+<button class="btn danger" id="clearButton">清空資料</button>
+</div>
+<div class="dialog-actions"><button class="btn primary close-dialog">完成</button></div>
+</div>
+</div>
+
+<div class="overlay" id="dataDialog">
+<div class="dialog">
+<h2 id="dataTitle">資料</h2>
+<textarea class="data-text" id="dataText" spellcheck="false"></textarea>
+<div class="dialog-actions">
+<button class="btn" id="copyData">複製</button>
+<button class="btn" id="pasteData">貼上</button>
+<button class="btn primary" id="applyImport">匯入</button>
+<button class="btn close-dialog">關閉</button>
+</div>
+</div>
+</div>
+
+<div class="overlay" id="clearDialog">
+<div class="dialog">
+<h2>清空資料</h2>
+<p>確定要清除所有聊天紀錄及設定嗎？此操作無法復原。</p>
+<div class="dialog-actions"><button class="btn close-dialog">取消</button><button class="btn danger" id="confirmClear">確認清空</button></div>
+</div>
+</div>
+
+<div class="overlay" id="noticeDialog">
+<div class="dialog">
+<h2 id="noticeTitle">ChatNPT</h2>
+<p id="noticeText"></p>
+<div class="dialog-actions"><button class="btn primary close-dialog">確定</button></div>
+</div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var STORAGE_KEY="chatnpt.natural-intelligent.v1";
+var state={messages:[],accent:"#39865a",theme:"auto",verified:false};
+var pendingQuestion="",pendingAnswer="",dataMode="";
+
+function byId(id){return document.getElementById(id);}
+function show(id){byId(id).className="overlay visible";}
+function hide(id){byId(id).className="overlay";}
+function hideAll(){var a=document.querySelectorAll(".overlay");for(var i=0;i<a.length;i++){a[i].className="overlay";}}
+function notice(title,message){byId("noticeTitle").textContent=title;byId("noticeText").textContent=message;show("noticeDialog");}
+function save(){
+ try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}
+ catch(e){notice("無法儲存","瀏覽器本機儲存空間目前無法使用。");}
+}
+function load(){
+ try{
+  var s=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");
+  if(s&&typeof s==="object"){
+   if(Object.prototype.toString.call(s.messages)==="[object Array]")state.messages=s.messages;
+   if(typeof s.accent==="string"&&/^#[0-9a-f]{6}$/i.test(s.accent))state.accent=s.accent;
+   if(s.theme==="auto"||s.theme==="light"||s.theme==="dark")state.theme=s.theme;
+   state.verified=!!s.verified;
+  }
+ }catch(e){}
+}
+function applySettings(){
+ document.documentElement.style.setProperty("--accent",state.accent);
+ document.documentElement.setAttribute("data-theme",state.theme==="auto"?"":state.theme);
+ var meta=document.querySelector('meta[name="theme-color"]');
+ if(meta)meta.setAttribute("content",state.accent);
+ byId("accentSelect").value=state.accent;
+ byId("themeSelect").value=state.theme;
+}
+function render(){
+ var box=byId("messages");
+ box.innerHTML="";
+ if(!state.messages.length){
+  var welcome=document.createElement("div");
+  welcome.className="welcome";
+  var img=document.createElement("img");
+  img.src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAACfElEQVR42u3dIU4DQRSA4S7poWpBoBAEwQEwtVyAEMIFUCRrOACCIFCIYnuPBo3DwgnY8JLZ7My879OFtNv+eSteZlcrAAAAAAAAAACgB4NLUNbxeP4z5///2L76zgo6cgkQAAgABAACAAGAAEAAIAAQAAgA+rF2CabNvdtzc3Ya+4NxFXo/dodMABAACAAEAAIAAYAAEAAIAAQAAoA00u0Czb3b0/rnzbY7ZALgFggEAAIAAYAAQAAgABAACAAEAB1pfheott2e6Dk/92/vfoUmAAgABAACAAGAAEAAIAAQAAgABAAlNL8LFD3HJtu5QJgAIAAQAAgABAACAAEgABAACAAEAGkMLsG03edjaHeotnN+sj3zywQAAYAAQAAgABAACAAEAAIAASAASGztEizLro4JAAIAAYAAQAAgABAACAAEAAIAAUAh1e2hbK5fPMNrQfuHi1S7SSYAboFAACAAEAAIAAQAAgABgABAANCR2fc+atvtud2ehF5/N+78Sia0vjtkAuAWCAQAAgABgABAACAAEAAIAAQAHQk/I6z1c3sOX99VvZ/Wd5Oiv4fadodMANwCgQBAACAAEAAIAAQAAgABgACgI+G9jNp2ga4uN6HXPz3vU33Bre8azb07ZALgFggEAAIAAYAAQAAgABAACAAEAB1pfhdobp4ptiy7QCAAEAAIAAQAAgABgABAACAAEAD8W/gZYdHdDM8UK8s5PyYACAAEAAIAAYAAQAAgABAACAAEAH8YantD2c4dal1tuz0mAAgABAACAAGAAEAAIAAQAAgAAUBiQ+sfwO5QWa3v9pgAIAAQAAgABAACAAGAAEAAIAAEAIn9AvXKX88ArhHBAAAAAElFTkSuQmCC";img.alt="";
+  var title=document.createElement("h1");title.textContent="有甚麼可以協助你？";
+  welcome.appendChild(img);welcome.appendChild(title);box.appendChild(welcome);
+ }else{
+  for(var i=0;i<state.messages.length;i++){
+   var m=state.messages[i],el=document.createElement("div");
+   el.className="message "+(m.role==="user"?"user":"assistant");
+   if(m.role!=="user"){
+    var avatar=document.createElement("img");avatar.className="avatar";avatar.src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAACfElEQVR42u3dIU4DQRSA4S7poWpBoBAEwQEwtVyAEMIFUCRrOACCIFCIYnuPBo3DwgnY8JLZ7My879OFtNv+eSteZlcrAAAAAAAAAACgB4NLUNbxeP4z5///2L76zgo6cgkQAAgABAACAAGAAEAAIAAQAAgA+rF2CabNvdtzc3Ya+4NxFXo/dodMABAACAAEAAIAAYAAEAAIAAQAAoA00u0Czb3b0/rnzbY7ZALgFggEAAIAAYAAQAAgABAACAAEAB1pfheott2e6Dk/92/vfoUmAAgABAACAAGAAEAAIAAQAAgABAAlNL8LFD3HJtu5QJgAIAAQAAgABAACAAEgABAACAAEAGkMLsG03edjaHeotnN+sj3zywQAAYAAQAAgABAACAAEAAIAASAASGztEizLro4JAAIAAYAAQAAgABAACAAEAAIAAUAh1e2hbK5fPMNrQfuHi1S7SSYAboFAACAAEAAIAAQAAgABgABAANCR2fc+atvtud2ehF5/N+78Sia0vjtkAuAWCAQAAgABgABAACAAEAAIAAQAHQk/I6z1c3sOX99VvZ/Wd5Oiv4fadodMANwCgQBAACAAEAAIAAQAAgABgACgI+G9jNp2ga4uN6HXPz3vU33Bre8azb07ZALgFggEAAIAAYAAQAAgABAACAAEAB1pfhdobp4ptiy7QCAAEAAIAAQAAgABgABAACAAEAD8W/gZYdHdDM8UK8s5PyYACAAEAAIAAYAAQAAgABAACAAEAH8YantD2c4dal1tuz0mAAgABAACAAGAAEAAIAAQAAgAAUBiQ+sfwO5QWa3v9pgAIAAQAAgABAACAAGAAEAAIAAEAIn9AvXKX88ArhHBAAAAAElFTkSuQmCC";avatar.alt="";
+    el.appendChild(avatar);
+   }
+   var txt=document.createElement("div");txt.className="message-text";txt.textContent=m.text;
+   el.appendChild(txt);box.appendChild(el);
+  }
+ }
+ byId("mainArea").scrollTop=byId("mainArea").scrollHeight;
+}
+function removePendingQuestion(){
+ if(state.messages.length&&state.messages[state.messages.length-1].role==="user"&&state.messages[state.messages.length-1].text===pendingQuestion)state.messages.pop();
+ pendingQuestion="";render();save();
+}
+function beginTask(){
+ byId("taskQuestion").textContent=pendingQuestion;
+ byId("taskAnswer").value="";
+ byId("taskError").textContent="";
+ show("taskDialog");
+}
+function send(){
+ var q=byId("prompt").value.replace(/^\s+|\s+$/g,"");
+ if(!q)return;
+ pendingQuestion=q;
+ state.messages.push({role:"user",text:q,time:Date.now()});
+ byId("prompt").value="";byId("prompt").style.height="auto";byId("sendButton").disabled=true;
+ render();
+ if(!state.verified)show("firstTaskDialog");else beginTask();
+}
+function completeTask(){
+ var a=byId("taskAnswer").value.replace(/^\s+|\s+$/g,"");
+ if(!a){byId("taskError").textContent="請先輸入你的答案。";return;}
+ pendingAnswer=a;
+ hide("taskDialog");
+ show("rewardDialog");
+}
+function revealAnswer(){
+ state.messages.push({role:"assistant",text:pendingAnswer,time:Date.now()});
+ save();render();
+ pendingQuestion="";pendingAnswer="";
+ hideAll();
+}
+function copyFallback(text){
+ var area=byId("dataText");
+ area.value=text;area.focus();area.select();
+ try{var ok=document.execCommand("copy");if(ok)notice("已複製","");else notice("複製資料","請長按文字並選擇複製。");}
+ catch(e){notice("複製資料","請長按文字並選擇複製。");}
+}
+function copyText(text){
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(text).then(function(){notice("已複製","");},function(){copyFallback(text);});
+ }else copyFallback(text);
+}
+function openExport(){
+ dataMode="export";byId("dataTitle").textContent="匯出資料";
+ byId("dataText").value=JSON.stringify(state,null,2);
+ byId("applyImport").style.display="none";byId("pasteData").style.display="none";
+ show("dataDialog");
+}
+function openImport(){
+ dataMode="import";byId("dataTitle").textContent="匯入資料";byId("dataText").value="";
+ byId("applyImport").style.display="";byId("pasteData").style.display="";
+ show("dataDialog");
+}
+function importData(){
+ try{
+  var s=JSON.parse(byId("dataText").value);
+  if(!s||Object.prototype.toString.call(s.messages)!=="[object Array]")throw new Error("format");
+  var clean=[];
+  for(var i=0;i<s.messages.length;i++){
+   var m=s.messages[i];
+   if(m&&(m.role==="user"||m.role==="assistant")&&typeof m.text==="string")clean.push({role:m.role,text:m.text,time:Number(m.time)||Date.now()});
+  }
+  state.messages=clean;
+  if(typeof s.accent==="string"&&/^#[0-9a-f]{6}$/i.test(s.accent))state.accent=s.accent;
+  if(s.theme==="auto"||s.theme==="light"||s.theme==="dark")state.theme=s.theme;
+  state.verified=!!s.verified;
+  save();applySettings();render();hideAll();notice("匯入完成","");
+ }catch(e){notice("匯入失敗","資料格式不正確，請檢查 JSON 內容。");}
+}
+
+byId("historyButton").onclick=function(){show("historyDialog");};
+byId("settingsButton").onclick=function(){applySettings();show("settingsDialog");};
+byId("shareButton").onclick=function(){
+ var info={title:"ChatNPT",text:"ChatNPT — Natural Intelligent",url:location.href};
+ if(navigator.share){navigator.share(info).then(function(){},function(){});}
+ else copyText("ChatNPT — Natural Intelligent\n"+location.href);
+};
+byId("sendButton").onclick=send;
+byId("prompt").oninput=function(){
+ this.style.height="auto";this.style.height=Math.min(this.scrollHeight,150)+"px";
+ byId("sendButton").disabled=!this.value.replace(/^\s+|\s+$/g,"");
+};
+byId("prompt").onkeydown=function(e){
+ e=e||window.event;
+ if((e.key==="Enter"||e.keyCode===13)&&!e.shiftKey){if(e.preventDefault)e.preventDefault();send();return false;}
+};
+byId("acceptTask").onclick=function(){state.verified=true;save();hide("firstTaskDialog");beginTask();};
+byId("declineTask").onclick=function(){hide("firstTaskDialog");removePendingQuestion();};
+byId("submitTask").onclick=completeTask;
+byId("viewAnswer").onclick=revealAnswer;
+byId("accentSelect").onchange=function(){state.accent=this.value;applySettings();save();};
+byId("themeSelect").onchange=function(){state.theme=this.value;applySettings();save();};
+byId("exportButton").onclick=openExport;
+byId("importButton").onclick=openImport;
+byId("copyData").onclick=function(){copyText(byId("dataText").value);};
+byId("pasteData").onclick=function(){
+ if(navigator.clipboard&&navigator.clipboard.readText){
+  navigator.clipboard.readText().then(function(t){byId("dataText").value=t;},function(){notice("貼上資料","請長按文字欄並選擇「貼上」。");});
+ }else notice("貼上資料","請長按文字欄並選擇「貼上」。");
+};
+byId("applyImport").onclick=importData;
+byId("clearButton").onclick=function(){show("clearDialog");};
+byId("confirmClear").onclick=function(){
+ state={messages:[],accent:"#39865a",theme:"auto",verified:false};
+ try{localStorage.removeItem(STORAGE_KEY);}catch(e){}
+ applySettings();render();hideAll();
+};
+var installEvent=null;
+window.addEventListener("beforeinstallprompt",function(e){
+ if(e&&e.preventDefault)e.preventDefault();installEvent=e;
+});
+byId("installButton").onclick=function(){
+ if(installEvent){
+  installEvent.prompt();
+  installEvent.userChoice.then(function(){installEvent=null;},function(){installEvent=null;});
+ }else{
+  notice("安裝 ChatNPT","iPhone 或 iPad：使用 Safari 開啟此網頁，按「分享」，再選擇「加入主畫面」。其他裝置可使用瀏覽器選單中的「安裝」或「加入主畫面」。");
+ }
+};
+var closeButtons=document.querySelectorAll(".close-dialog");
+for(var c=0;c<closeButtons.length;c++)closeButtons[c].onclick=function(){hideAll();};
+var overlays=document.querySelectorAll(".overlay");
+for(var o=0;o<overlays.length;o++){
+ overlays[o].onclick=function(e){
+  if(e.target!==this)return;
+  if(this.id==="settingsDialog"||this.id==="historyDialog"||this.id==="dataDialog"||this.id==="noticeDialog")hideAll();
+ };
+}
+load();applySettings();render();
+})();
+</script>
+<script>
+(function(){
+ var icon192="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAACfElEQVR42u3dIU4DQRSA4S7poWpBoBAEwQEwtVyAEMIFUCRrOACCIFCIYnuPBo3DwgnY8JLZ7My879OFtNv+eSteZlcrAAAAAAAAAACgB4NLUNbxeP4z5///2L76zgo6cgkQAAgABAACAAGAAEAAIAAQAAgA+rF2CabNvdtzc3Ya+4NxFXo/dodMABAACAAEAAIAAYAAEAAIAAQAAoA00u0Czb3b0/rnzbY7ZALgFggEAAIAAYAAQAAgABAACAAEAB1pfheott2e6Dk/92/vfoUmAAgABAACAAGAAEAAIAAQAAgABAAlNL8LFD3HJtu5QJgAIAAQAAgABAACAAEgABAACAAEAGkMLsG03edjaHeotnN+sj3zywQAAYAAQAAgABAACAAEAAIAASAASGztEizLro4JAAIAAYAAQAAgABAACAAEAAIAAUAh1e2hbK5fPMNrQfuHi1S7SSYAboFAACAAEAAIAAQAAgABgABAANCR2fc+atvtud2ehF5/N+78Sia0vjtkAuAWCAQAAgABgABAACAAEAAIAAQAHQk/I6z1c3sOX99VvZ/Wd5Oiv4fadodMANwCgQBAACAAEAAIAAQAAgABgACgI+G9jNp2ga4uN6HXPz3vU33Bre8azb07ZALgFggEAAIAAYAAQAAgABAACAAEAB1pfhdobp4ptiy7QCAAEAAIAAQAAgABgABAACAAEAD8W/gZYdHdDM8UK8s5PyYACAAEAAIAAYAAQAAgABAACAAEAH8YantD2c4dal1tuz0mAAgABAACAAGAAEAAIAAQAAgAAUBiQ+sfwO5QWa3v9pgAIAAQAAgABAACAAGAAEAAIAAEAIn9AvXKX88ArhHBAAAAAElFTkSuQmCC",icon512="data:image/png;base64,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";
+ var manifest={name:"ChatNPT",short_name:"ChatNPT",start_url:".",display:"standalone",background_color:"#f7f8f7",theme_color:"#39865a",icons:[{src:icon192,sizes:"192x192",type:"image/png",purpose:"any"},{src:icon512,sizes:"512x512",type:"image/png",purpose:"any"}]};
+ var link=document.getElementById("manifest");
+ try{link.href="data:application/manifest+json;charset=utf-8,"+encodeURIComponent(JSON.stringify(manifest));}catch(e){}
+})();
+</script>
+</body>
+</html>
